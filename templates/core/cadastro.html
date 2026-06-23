@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro - Quiz</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .errorlist { color: var(--incorrect-color); font-size: 0.85rem; padding-left: 1rem; margin: 0.25rem 0; }
+        .helptext { display: block; color: #6b7280; font-size: 0.8rem; margin-top: 0.25rem; line-height: 1.2; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" style="max-width: 480px;">
+        <h2>Criar Nova Conta</h2>
+        <p>Preencha os campos abaixo para criar seu perfil de usuário.</p>
+        
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label for="gabinete">Seu Gabinete:</label>
+                <select name="gabinete" id="gabinete" class="form-control" required>
+                    <option value="">-- Selecione o Gabinete --</option>
+                    {% for g in gabinetes %}
+                        <option value="{{ g.id }}">{{ g.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="equipe">Sua Equipe:</label>
+                <select name="equipe" id="equipe" class="form-control" required disabled>
+                    <option value="">-- Selecione primeiro o Gabinete --</option>
+                </select>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 1.5rem 0;">
+
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}:</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="helptext">{{ field.help_text|safe }}</small>
+                    {% endif %}
+                    {% if field.errors %}
+                        {{ field.errors }}
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary" style="margin-top: 1rem;">Criar Conta</button>
+        </form>
+        
+        <br>
+        <p style="text-align: center; font-size: 0.9rem; margin-top: 0.5rem;">
+            Já tem uma conta? <a href="{% url 'core:login' %}" style="color: var(--primary-color); font-weight: 600;">Faça login aqui</a>
+        </p>
+    </div>
+
+    <script>
+        // Injeta automaticamente as classes do layout nos inputs nativos gerados pelo Django Form
+        document.querySelectorAll('form input').forEach(input => {
+            if (input.type !== 'checkbox') {
+                input.classList.add('form-control');
+            }
+        });
+
+        // Lógica do Select Dinâmico (Gabinete -> Equipe)
+        const gabineteSelect = document.getElementById('gabinete');
+        const equipeSelect = document.getElementById('equipe');
+
+        gabineteSelect.addEventListener('change', function() {
+            const gabineteId = this.value;
+            
+            if (!gabineteId) {
+                equipeSelect.innerHTML = '<option value="">-- Selecione primeiro o Gabinete --</option>';
+                equipeSelect.disabled = true;
+                return;
+            }
+
+            equipeSelect.innerHTML = '<option value="">Carregando equipes...</option>';
+            equipeSelect.disabled = true;
+
+            // Consome a rota da API criada no views.py
+            fetch(`/api/equipes/?gabinete_id=${gabineteId}`)
+                .then(response => response.json())
+                .then(data => {
+                    equipeSelect.innerHTML = '<option value="">-- Selecione a Equipe --</option>';
+                    
+                    if (data.length === 0) {
+                        const option = document.createElement('option');
+                        option.value = "";
+                        option.text = "Nenhuma equipe cadastrada neste gabinete";
+                        equipeSelect.appendChild(option);
+                        return;
+                    }
+
+                    data.forEach(equipe => {
+                        const option = document.createElement('option');
+                        option.value = equipe.id;
+                        option.text = equipe.nome;
+                        equipeSelect.appendChild(option);
+                    });
+                    
+                    equipeSelect.disabled = false;
+                })
+                .catch(error => {
+                    console.error('Erro ao carregar equipes:', error);
+                    equipeSelect.innerHTML = '<option value="">Erro ao carregar equipes</option>';
+                });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<div class="quiz-container" style="max-width: 450px;">
+    <h2>Alocar Servidor em Equipe</h2>
+    <p>Selecione o destino de <strong>{{ usuario_alvo.username }}</strong>:</p>
+    <form method="POST"> {% csrf_token %}
+        <div class="form-group">
+            <select name="equipe" class="form-control" required>
+                <option value="">-- Escolha a Equipe --</option>
+                <option value="remover">Remover de Qualquer Equipe (Deixar Solto)</option>
+                {% for e in equipes %}
+                    <option value="{{ e.id }}" {% if usuario_alvo.perfil.equipe.id == e.id %}selected{% endif %}>{{ e.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="btn-primary">Salvar Alocação</button>
+    </form>
+</div>

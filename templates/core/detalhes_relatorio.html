@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Espelho da Tentativa - {{ historico.usuario.username }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .meta-info { background: #f3f4f6; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem; font-size: 0.95rem; line-height: 1.6; }
+        .questao-box { background: white; border: 1px solid #e5e7eb; padding: 1.25rem; border-radius: 8px; margin-bottom: 1.25rem; }
+        .badge-status { padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.8rem; font-weight: bold; color: white; display: inline-block; margin-bottom: 0.5rem; }
+        .badge-acertou { background-color: var(--correct-color); }
+        .badge-errou { background-color: var(--incorrect-color); }
+        .resposta-info { margin-top: 0.5rem; font-size: 0.9rem; padding: 0.5rem; border-radius: 4px; }
+        .resposta-info.fundo-acerto { background: #ecfdf5; border-left: 4px solid var(--correct-color); }
+        .resposta-info.fundo-erro { background: #fef2f2; border-left: 4px solid var(--incorrect-color); }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" style="max-width: 750px;">
+        <h2>Espelho de Respostas</h2>
+        <p>Abaixo está o relatório detalhado da avaliação realizada.</p>
+
+        <div class="meta-info">
+            <strong>Servidor:</strong> {{ historico.usuario.get_full_name|default:historico.usuario.username }} (@{{ historico.usuario.username }})<br>
+            <strong>Equipe:</strong> {{ historico.equipe.nome|default:"Sem Equipe" }}<br>
+            <strong>Realizado em:</strong> {{ historico.data_envio|date:"d/m/Y \à\s H:i" }}<br>
+            <strong>Desempenho:</strong> {{ historico.pontuacao }} de {{ historico.total_perguntas }} acertos
+        </div>
+
+        {% for item in respostas %}
+            <div class="questao-box">
+                {% if item.acertou %}
+                    <span class="badge-status badge-acertou">✓ ACERTO</span>
+                {% else %}
+                    <span class="badge-status badge-errou">✗ ERRO</span>
+                {% endif %}
+                
+                <p style="margin: 0.25rem 0 0.75rem 0; font-weight: 600; font-size: 1.05rem;">
+                    {{ forloop.counter }}. {{ item.pergunta.enunciado }}
+                </p>
+
+                {% if item.acertou %}
+                    <div class="resposta-info fundo-acerto">
+                        <strong>Resposta selecionada:</strong> {{ item.opcao_escolhida.texto }}
+                    </div>
+                {% else %}
+                    <div class="resposta-info fundo-erro">
+                        <strong>Resposta selecionada:</strong> "{{ item.opcao_escolhida.texto }}"
+                    </div>
+                    <div class="resposta-info" style="background: #f0fdf4; border-left: 4px solid #059669; margin-top: 0.25rem;">
+                        <strong>Gabarito Correto:</strong> 
+                        {% for op in item.pergunta.opcoes.all %}{% if op.e_correta %}{{ op.texto }}{% endif %}{% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+        {% empty %}
+            <p style="text-align: center; color: #6b7280;">Nenhum detalhe encontrado para esta rodada.</p>
+        {% endfor %}
+
+        <br>
+        <a href="{% url 'core:relatorios_gabinete' %}" class="btn-primary" style="text-align: center; display: block; text-decoration: none;">Voltar para Relatórios</a>
+    </div>
+</body>
+</html>

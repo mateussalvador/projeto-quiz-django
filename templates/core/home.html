@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - Quiz</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Garante que o cálculo de largura de todos os elementos inclua padding e border */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        .painel-organizador {
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            padding: 1.25rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .btn-secondary {
+            background-color: #4b5563;
+            color: white;
+            padding: 0.5rem 1rem;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn-secondary:hover { 
+            background-color: #374151; 
+        }
+
+        .header-user { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 1.5rem; 
+            font-size: 0.9rem; 
+            color: #4b5563;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 0.75rem;
+        }
+
+        .inline-block {
+            display: inline-block;
+        }
+
+        /* Ajuste estrutural do formulário para evitar que botões ou inputs estourem */
+        .quiz-form {
+            width: 100%;
+            margin-top: 1.5rem;
+        }
+
+        .quiz-form .btn-primary {
+            width: 100%;
+            display: block;
+            margin-top: 1.25rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="header-user">
+            <div>
+                <span>Gabinete: <strong>{{ request.user.perfil.gabinete.nome|default:"Não Alocado" }}</strong></span>
+                {% if request.user.perfil.equipe %}
+                    <span style="margin-left: 1rem; color: #9ca3af;">|</span>
+                    <span style="margin-left: 1rem;">Equipe: <strong>{{ request.user.perfil.equipe.nome }}</strong></span>
+                {% endif %}
+            </div>
+            <form action="{% url 'core:logout' %}" method="POST" class="inline-block">
+                {% csrf_token %}
+                <button type="submit" style="background: none; border: none; color: var(--incorrect-color); cursor: pointer; font-size: 0.9rem; font-weight: 600;">Sair</button>
+            </form>
+        </div>
+
+        {% if request.user.is_staff %}
+            <div class="painel-organizador">
+                <h4 style="margin-top: 0; margin-bottom: 0.75rem; color: #1e40af; font-size: 1.1rem;">Painel de Gestão do Gabinete</h4>
+                <div style="display: flex; flex-wrap: wrap;">
+                    <a href="{% url 'core:gestao_gabinete' %}" class="btn-secondary">Gerenciar Pessoal</a>
+                    <a href="{% url 'core:relatorios_gabinete' %}" class="btn-secondary" style="background-color: #1e293b;">Estatísticas e Relatórios</a>
+                    <a href="{% url 'core:criar_categoria' %}" class="btn-secondary" style="background-color: #4f46e5;">Nova Categoria</a>
+                    <a href="{% url 'core:criar_pergunta' %}" class="btn-secondary" style="background-color: #059669;">Nova Pergunta</a>
+                    <a href="{% url 'core:criar_equipe' %}" class="btn-secondary" style="background-color: #d97706;">Nova Equipe</a>
+                </div>
+            </div>
+        {% endif %}
+
+        <h2>Bem-vindo ao Quiz, {{ request.user.first_name|default:request.user.username }}!</h2>
+        <p>Selecione os parâmetros abaixo para iniciar o banco de questões do seu gabinete:</p>
+        
+        <form action="{% url 'core:jogar' %}" method="GET" class="quiz-form">
+            <div class="form-group">
+                <label for="categoria">Filtrar por Categoria:</label>
+                <select name="categoria" id="categoria" class="form-control">
+                    <option value="">Todas as Categorias (Misturar Temas)</option>
+                    {% for cat in categorias %}
+                        <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="quantidade">Quantidade de Perguntas:</label>
+                <input type="number" name="quantidade" id="quantidade" min="1" max="20" value="5" class="form-control" required>
+                <small style="color: #6b7280; font-size: 0.8rem; margin-top: 0.25rem; display: block;">
+                    Defina o tamanho da rodada (Mínimo: 1 / Máximo: 20).
+                </small>
+            </div>
+
+            <button type="submit" class="btn-primary">Iniciar Desafio</button>
+        </form>
+    </div>
+</body>
+</html>

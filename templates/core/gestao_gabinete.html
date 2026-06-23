@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestão do Gabinete - {{ gabinete.nome }}</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        .secao-gestao { background: white; border: 1px solid #e5e7eb; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid #ddd; font-size: 0.9rem; }
+        th { background-color: var(--primary-color); color: white; }
+        .btn-small { padding: 0.3rem 0.6rem; border-radius: 4px; border: none; cursor: pointer; font-size: 0.8rem; text-decoration: none; color: white; display: inline-block; margin-right: 0.25rem; }
+        .btn-edit { background-color: #3b82f6; }
+        .btn-del { background-color: #ef4444; }
+        .btn-add { background-color: #d97706; text-decoration: none; padding: 0.5rem 1rem; border-radius: 6px; color: white; font-weight: bold; font-size: 0.9rem;}
+        .flex-header { display: flex; justify-content: space-between; align-items: center; }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" style="max-width: 900px;">
+        <h2>Painel Administrativo - {{ gabinete.nome }}</h2>
+        <p style="margin-bottom: 2rem;">Controle de lotação, equipes internas e permissões do gabinete.</p>
+
+        <div class="secao-gestao">
+            <div class="flex-header">
+                <h3>Equipes do Gabinete</h3>
+                <a href="{% url 'core:criar_equipe' %}" class="btn-add">+ Criar Nova Equipe</a>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome da Equipe</th>
+                        <th style="width: 200px; text-align: center;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for equipe in equipes %}
+                    <tr>
+                        <td><strong>{{ equipe.nome }}</strong></td>
+                        <td style="text-align: center;">
+                            <a href="{% url 'core:editar_equipe' equipe.id %}" class="btn-small btn-edit">Editar Nome</a>
+                            <a href="{% url 'core:excluir_equipe' equipe.id %}" class="btn-small btn-del" onclick="return confirm('Tem certeza que deseja excluir esta equipe?')">Excluir</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: #9ca3af;">Nenhuma equipe cadastrada.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div class="secao-gestao">
+            <h3>Servidores Alocados</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Nome / Usuário</th>
+                        <th>Equipe Atual</th>
+                        <th>Nível de Acesso</th>
+                        <th style="text-align: center;">Gerenciar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for membro in membros %}
+                    <tr>
+                        <td>
+                            <strong>{{ membro.get_full_name|default:membro.username }}</strong>
+                            <br><small style="color: #6b7280;">@{{ membro.username }}</small>
+                        </td>
+                        <td>
+                            {{ membro.perfil.equipe.nome|default:"<em>Sem Equipe (Fila)</em>"|safe }}
+                        </td>
+                        <td>
+                            {% if membro.is_staff %}
+                                <span style="color:#4f46e5; font-weight: bold;">Organizador</span>
+                            {% else %}
+                                <span style="color:#6b7280;">Usuário Comum</span>
+                            {% endif %}
+                        </td>
+                        <td style="text-align: center;">
+                            <a href="{% url 'core:gerenciar_equipe_usuario' membro.id %}" class="btn-small btn-edit" style="background-color: #059669;">Mudar/Remover Equipe</a>
+                            
+                            {% if membro != request.user %}
+                                {% if membro.is_staff %}
+                                    <a href="{% url 'core:alternar_organizador' membro.id %}" class="btn-small btn-del">Tirar Permissão</a>
+                                {% else %}
+                                    <a href="{% url 'core:alternar_organizador' membro.id %}" class="btn-small btn-edit" style="background-color: #4f46e5;">Tornar Org</a>
+                                {% endif %}
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="text-align: center; margin-top: 1.5rem;">
+            <a href="{% url 'core:home' %}" style="color: var(--primary-color); font-weight: bold; text-decoration: none;">← Voltar para Home</a>
+        </div>
+    </div>
+</body>
+</html>

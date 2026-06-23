@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Estatísticas do Gabinete</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <style>
+        /* Garante consistência de box-model */
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        .grid-cards { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 1rem; 
+            margin-bottom: 1.5rem; 
+        }
+        
+        .card { 
+            background: #fff; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            border: 1px solid #e5e7eb; 
+            text-align: center; 
+        }
+        
+        .card h3 { 
+            margin: 0; 
+            color: #4b5563; 
+            font-size: 0.9rem; 
+        }
+        
+        .card p { 
+            margin: 0.5rem 0 0 0; 
+            font-size: 1.8rem; 
+            font-weight: bold; 
+            color: var(--primary-color); 
+        }
+        
+        .form-filtros { 
+            background: #f9fafb; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            border: 1px solid #e5e7eb; 
+            margin-bottom: 1.5rem; 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 0.75rem; 
+            align-items: flex-end; 
+        }
+        
+        .form-filtros .form-group { 
+            margin-bottom: 0; 
+            flex: 1; 
+            min-width: 150px; 
+        }
+        
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            background: white; 
+        }
+        
+        th, td { 
+            padding: 0.75rem; 
+            text-align: left; 
+            border-bottom: 1px solid #e5e7eb; 
+            font-size: 0.9rem; 
+        }
+        
+        th { 
+            background: #f3f4f6; 
+            color: #374151; 
+        }
+        
+        .btn-filtrar { 
+            background: var(--primary-color); 
+            color: white; 
+            border: none; 
+            padding: 0.55rem 1rem; 
+            border-radius: 6px; 
+            cursor: pointer; 
+            height: 38px; 
+            font-weight: 600;
+        }
+        
+        .btn-limpar { 
+            background: #9ca3af; 
+            color: white; 
+            text-decoration: none; 
+            padding: 0.55rem 1rem; 
+            border-radius: 6px; 
+            height: 38px; 
+            display: inline-flex; 
+            align-items: center; 
+            font-weight: 600;
+        }
+        
+        .link-detalhes {
+            color: var(--primary-color); 
+            font-size: 0.85rem; 
+            font-weight: 600; 
+            text-decoration: underline; 
+            display: inline-block; 
+            margin-top: 0.25rem;
+        }
+        
+        .link-detalhes:hover {
+            color: #1d4ed8;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" style="max-width: 950px;">
+        <h2>Análise de Desempenho do Gabinete</h2>
+        <p>Monitore o engajamento e aproveitamento das suas equipes de assessores.</p>
+
+        <!-- Cards de Métricas Rápidas -->
+        <div class="grid-cards">
+            <div class="card">
+                <h3>Total de Quizzes Respondidos</h3>
+                <p>{{ total_tentativas }}</p>
+            </div>
+            <div class="card">
+                <h3>Média de Acertos do Gabinete</h3>
+                <p>{{ aproveitamento_geral|floatformat:1 }}%</p>
+            </div>
+        </div>
+
+        <!-- Formulário de Filtros Avançados -->
+        <form method="GET" class="form-filtros">
+            <div class="form-group">
+                <label for="pessoa">Buscar Servidor:</label>
+                <input type="text" name="pessoa" id="pessoa" class="form-control" value="{{ filtros.pessoa }}" placeholder="Nome ou usuário...">
+            </div>
+
+            <div class="form-group">
+                <label for="equipe">Filtrar por Equipe:</label>
+                <select name="equipe" id="equipe" class="form-control">
+                    <option value="">-- Todas --</option>
+                    {% for e in equipes %}
+                        <option value="{{ e.id }}" {% if filtros.equipe == e.id|stringformat:"i" %}selected{% endif %}>{{ e.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="periodo">Período:</label>
+                <select name="periodo" id="periodo" class="form-control">
+                    <option value="">-- Todo o histórico --</option>
+                    <option value="dia" {% if filtros.periodo == 'dia' %}selected{% endif %}>Hoje</option>
+                    <option value="semana" {% if filtros.periodo == 'semana' %}selected{% endif %}>Últimos 7 dias</option>
+                    <option value="mes" {% if filtros.periodo == 'mes' %}selected{% endif %}>Últimos 30 dias</option>
+                </select>
+            </div>
+
+            <button type="submit" class="btn-filtrar">Filtrar</button>
+            <a href="{% url 'core:relatorios_gabinete' %}" class="btn-limpar">Limpar</a>
+        </form>
+
+        <!-- Tabela de Resultados -->
+        <div style="overflow-x: auto; border: 1px solid #e5e7eb; border-radius: 8px;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Servidor</th>
+                        <th>Equipe</th>
+                        <th>Data do Envio</th>
+                        <th>Resultado</th>
+                        <th>Aproveitamento</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for h in historicos %}
+                    <tr>
+                        <td>
+                            <strong>{{ h.usuario.get_full_name|default:h.usuario.username }}</strong><br>
+                            <small style="color:#6b7280;">@{{ h.usuario.username }}</small>
+                        </td>
+                        <td>{{ h.equipe.nome|default:"Sem Equipe" }}</td>
+                        <td>{{ h.data_envio|date:"d/m/Y H:i" }}</td>
+                        <td>
+                            <span style="font-weight: 600; color: var(--primary-color);">{{ h.pontuacao }}</span> / {{ h.total_perguntas }} acertos
+                            <br>
+                            <!-- Redirecionamento para a página dedicada de raio-x da prova -->
+                            <a href="{% url 'core:detalhes_tentativa' h.id %}" class="link-detalhes">
+                                Ver Espelho de Prova →
+                            </a>
+                        </td>
+                        <td>
+                            <span style="font-weight: bold; color: {% if h.pontuacao == h.total_perguntas %}var(--correct-color){% else %}#374151{% endif %};">
+                                {% if h.total_perguntas > 0 %}
+                                    {% widthratio h.pontuacao h.total_perguntas 100 %}%
+                                {% else %}
+                                    0%
+                                {% endif %}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: #9ca3af; padding: 2rem;">Nenhum quiz enviado preenche os filtros selecionados.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <br>
+        <a href="{% url 'core:home' %}" style="color: var(--primary-color); font-weight: bold; display: block; text-align: center; text-decoration: none;">Voltar para Home</a>
+    </div>
+</body>
+</html>

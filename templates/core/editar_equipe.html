@@ -1,0 +1,9 @@
+<div class="quiz-container" style="max-width: 450px;">
+    <h2>Editar Nome da Equipe</h2>
+    <form method="POST"> {% csrf_token %}
+        <div class="form-group">
+            <input type="text" name="nome" class="form-control" value="{{ equipe.nome }}" required>
+        </div>
+        <button type="submit" class="btn-primary">Atualizar</button>
+    </form>
+</div>

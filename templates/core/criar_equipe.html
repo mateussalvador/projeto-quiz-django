@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova Equipe</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="quiz-container" style="max-width: 500px;">
+        <h2>Cadastrar Nova Equipe</h2>
+        <p>A nova equipe pertencerá exclusivamente ao <strong>{{ request.user.perfil.gabinete.nome }}</strong>.</p>
+        
+        <form method="POST" style="margin-top: 1.5rem;">
+            {% csrf_token %}
+            
+            {% if erro %}
+                <p style="color: var(--incorrect-color); font-weight: bold; text-align: center;">{{ erro }}</p>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="nome">Nome da Equipe:</label>
+                <input type="text" name="nome" id="nome" class="form-control" value="{{ nome|default:'' }}" placeholder="Ex: Assessoria Cível, Minutas, Análise de Recursos..." required>
+            </div>
+
+            <button type="submit" class="btn-primary" style="width: 100%; margin-top: 1rem;">Salvar Equipe</button>
+        </form>
+        <br>
+        <a href="{% url 'core:gestao_gabinete' %}" style="color: var(--primary-color); display: block; text-align: center; text-decoration: none; font-weight: 600;">Voltar para Gestão</a>
+    </div>
+</body>
+</html>

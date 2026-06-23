@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogando o Quiz</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div id="quiz-config" 
+         data-categoria="{{ categoria_id|default:'' }}" 
+         data-quantidade="{{ quantidade|default:5 }}">
+    </div>
+
+    <div class="quiz-container">
+        <div id="loading-screen" class="center">
+            <p>Carregando perguntas...</p>
+        </div>
+
+        <div id="game-screen" class="hidden">
+            <div class="quiz-header">
+                <span id="progress-text">Pergunta 1 de X</span>
+                <div class="progress-bar">
+                    <div id="progress-fill"></div>
+                </div>
+            </div>
+            
+            <h3 id="question-text">Enunciado da questão aqui?</h3>
+            
+            <div id="options-container" class="options-grid">
+                </div>
+            
+            <button id="btn-next" class="btn-primary hidden" disabled>Avançar</button>
+        </div>
+
+        <div id="result-screen" class="hidden">
+            <h2>Resultado do Quiz</h2>
+            <div class="score-box">
+                <span id="final-score">0</span> / <span id="total-score">0</span>
+            </div>
+            <p id="feedback-text"></p>
+            
+            <div id="details-container">
+                </div>
+
+            <a href="{% url 'core:home' %}" class="btn-primary inline-block">Jogar Novamente</a>
+        </div>
+    </div>
+
+    <script src="/static/js/quiz.js"></script>
+</body>
+</html>

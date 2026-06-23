@@ -1,0 +1,13 @@
+<div class="quiz-container" style="max-width: 600px;">
+    <h2>Categorias Criadas pelo Seu Gabinete</h2>
+    <table>
+        {% for cat in categorias %}
+        <tr>
+            <td><strong>{{ cat.nome }}</strong></td>
+            <td><a href="{% url 'core:editar_categoria' cat.id %}" class="btn-small btn-edit" style="color:blue">Editar</a> | 
+                <a href="{% url 'core:excluir_categoria' cat.id %}" style="color:red" onclick="return confirm('Apagar categoria deletará suas perguntas. Confirma?')">Excluir</a></td>
+        </tr>
+        {% endfor %}
+    </table>
+    <br><a href="{% url 'core:home' %}">Voltar</a>
+</div>

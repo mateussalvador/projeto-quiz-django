@@ -185,13 +185,11 @@ class HistoricoQuiz(models.Model):
 
 class RespostaRespondida(models.Model):
     historico = models.ForeignKey(HistoricoQuiz, on_delete=models.CASCADE, related_name='respostas_detalhadas')  # noqa: E501
-    pergunta = models.ForeignKey(Pergunta, on_delete=models.CASCADE)
+    pergunta = models.ForeignKey(Pergunta, on_delete=models.CASCADE, related_name='respostas_recebidas')  # noqa: E501
     opcao_escolhida = models.ForeignKey(Opcao, on_delete=models.CASCADE, related_name='escolhas_usuarios')  # noqa: E501
     acertou = models.BooleanField()
+    tempo_gasto = models.FloatField(default=0.0, verbose_name="Tempo gasto (em segundos)")  # noqa: E501
 
     class Meta:
         verbose_name = "Resposta Respondida"
         verbose_name_plural = "Respostas Respondidas"
-
-    def __str__(self):
-        return f"{self.pergunta.enunciado[:30]} - {'Acertou' if self.acertou else 'Errou'}"  # noqa: E501

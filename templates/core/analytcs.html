@@ -1,0 +1,30 @@
+<div class="quiz-container" style="max-width: 950px;">
+    <h2>Métricas Avançadas de Questões</h2>
+    <p>Engenharia pedagógica: entenda o tempo de resposta e os pontos críticos de retenção de conhecimento.</p>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+        <div style="background: #fff5f5; border: 1px solid #fecaca; padding: 1rem; border-radius: 8px;">
+            <h3 style="color: #991b1b; margin-top: 0;">⚠️ Maiores Gargalos (% de Erro)</h3>
+            {% for p in perguntas_criticas %}
+                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <strong>{{ p.taxa_erro|floatformat:0 }}% erro</strong> - {{ p.enunciado_curto }} 
+                    <br><small style="color: #6b7280;">Tempo médio de leitura/resposta: {{ p.media_tempo|floatformat:1 }}s</small>
+                </p>
+            {% empty %}
+                <p style="color: #6b7280; font-size: 0.9rem;">Dados insuficientes.</p>
+            {% endfor %}
+        </div>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; padding: 1rem; border-radius: 8px;">
+            <h3 style="color: #166534; margin-top: 0;">✓ Maior Domínio (% de Acerto)</h3>
+            {% for p in perguntas_faceis %}
+                <p style="font-size: 0.9rem; margin-bottom: 0.5rem;">
+                    <strong>{{ p.taxa_acerto|floatformat:0 }}% acerto</strong> - {{ p.enunciado_curto }}
+                    <br><small style="color: #6b7280;">Tempo médio de resposta: {{ p.media_tempo|floatformat:1 }}s</small>
+                </p>
+            {% empty %}
+                <p style="color: #6b7280; font-size: 0.9rem;">Dados insuficientes.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
